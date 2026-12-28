@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>守護大地</title>
-<meta name="claude:search" content="守護大地：原創的 3D 陸戰網頁遊戲，含六個戰役關卡。玩家整備戰車後執行訓練、偵察、防禦、護送、夜戰與攻堅任務，運用熱像、無人機、煙幕與砲兵支援。支援手機與電腦。">
+<meta name="claude:search" content="守護大地：原創的 3D 陸戰網頁遊戲，含六個戰役關卡。玩家整備戰車後執行訓練、偵察、防禦、護送、夜戰與攻堅任務，運用熱像、無人機、煙幕、岩石掩體與砲兵支援，並清除路上地雷。支援手機觸控與電腦鍵盤滑鼠。">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html,body{height:100%;overflow:hidden;background:#0d1310;color:#e8eee6;font-family:system-ui,"Noto Sans TC","PingFang TC",sans-serif;touch-action:none}
 canvas#gl{position:fixed;inset:0;display:block}
-.scr{position:fixed;inset:0;overflow-y:auto;background:rgba(10,16,12,.93);padding:20px 16px 40px;display:none;touch-action:pan-y;z-index:5}
+.scr{position:fixed;inset:0;overflow-y:auto;background:rgba(10,16,12,.93);padding:max(20px,env(safe-area-inset-top)) 16px max(40px,env(safe-area-inset-bottom));display:none;touch-action:pan-y;z-index:5}
 .scr.on{display:block}
 .wrap{max-width:640px;margin:0 auto}
 h1{font-size:40px;letter-spacing:.2em;color:#e9c46a;text-align:center;margin:6vh 0 10px}
@@ -64,7 +64,7 @@ p{line-height:1.7;color:#c5d1c2;font-size:14px}
   <h3>操作方式</h3>
   <p><b>手機：</b>左側搖桿駕駛；<b>在畫面上左右滑動轉砲塔</b>；右側按鈕開火與使用裝備。<br><b>電腦：</b>WASD 或方向鍵駕駛；滑鼠拖曳或 Q / E 轉砲塔；空白鍵開火；R 換彈；F 煙幕；T 熱像；V 無人機；G 砲擊；H 修理；Esc 暫停。</p>
   <h3>戰場要訣</h3>
-  <p>敵人要「看見」才會出現在地圖上。車身正面裝甲最厚，繞側後射擊傷害高。行進間射擊散布大。熱像能穿透煙幕並分辨假目標。修理時必須停車。砲兵有延遲，也會誤傷自己。</p>
+  <p>敵人要「看見」才會出現在地圖上。車身正面裝甲最厚，繞側後射擊傷害高。行進間射擊散布大。熱像能穿透煙幕並分辨假目標。岩石可當掩體。地雷靠近時會在小地圖顯示（紫點），高爆彈可引爆清除。無人機只標定前方空域。修理時必須停車。砲兵有延遲，也會誤傷自己。</p>
 </div></div>
 
 <div class="scr" id="sMap"><div class="wrap"><h2>戰役任務</h2><p>完成一關即解鎖下一關。</p><div id="mList"></div></div></div>
@@ -121,7 +121,7 @@ const M=[
   units:[["apc",-80,40,1],["scout",75,-10,1],["tank",10,-90,1],["scout",-30,-20],["decoy",45,35]]},
  {name:"第三關　橋頭堡防禦",brief:"守住指揮車（藍圈）。擊退三波攻勢，敵軍會優先攻擊指揮車。",type:"defend",sky:0xd9b98f,view:150,amp:.8,seed:23,mines:0,
   ally:{x:0,z:125,hp:420},waves:[[["scout",-50,10],["scout",50,0],["apc",0,-20]],[["apc",-80,50],["apc",80,40],["tank",0,-40]],[["tank",-60,0],["tank",60,-10],["scout",-90,90],["scout",90,100]]]},
- {name:"第四關　補給護送",brief:"護送補給車抵達前線。沿途有伏擊與地雷，車隊毀損即失敗。",type:"escort",sky:0x8ea6b5,view:130,amp:1,seed:31,mines:8,
+ {name:"第四關　補給護送",brief:"護送補給車抵達前線。沿途有伏擊與地雷（靠近時小地圖會顯示，用高爆彈或砲擊可清除），車隊毀損即失敗。",type:"escort",sky:0x8ea6b5,view:130,amp:1,seed:31,mines:8,
   ally:{x:0,z:195,hp:300},units:[["at",-55,120],["scout",60,110],["apc",-60,55],["at",50,30],["tank",-20,-30],["apc",40,-10]]},
  {name:"第五關　夜間反裝甲",brief:"夜間目視距離很短。開啟熱像搜索敵裝甲，注意熱訊號偏冷的假目標。",type:"clear",sky:0x070b14,view:45,amp:1,seed:47,mines:6,night:true,
   units:[["tank",-60,30],["tank",55,0],["apc",-20,-40],["apc",70,80],["decoy",-35,90],["decoy",25,60],["decoy",0,-5],["scout",-80,80]]},
@@ -137,7 +137,7 @@ function H(x,z){
  let h=(Math.sin(x*.045)*Math.cos(z*.038)*4+Math.sin((x+z)*.021)*3.5+Math.sin(x*.11-z*.09)*.8)*amp;
  return h*Math.min(smooth((Math.hypot(x-BASE.x,z-BASE.z)-14)/22),1);
 }
-const mat=c=>new THREE.MeshLambertMaterial({color:c,flatShading:true});
+const mat=c=>new THREE.MeshLambertMaterial({color:c});
 const world=new THREE.Group();scene.add(world);
 const rocks=[];
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
@@ -149,7 +149,8 @@ function buildWorld(){
  g.setAttribute("color",new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();
  world.add(new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true})));
  const tg=new THREE.ConeGeometry(1.7,4.6,6),tm=mat(0x2f4f2a),rg=new THREE.DodecahedronGeometry(2.2),rm=mat(0x7d7b72);
- for(let i=0;i<460;i++){const x=rnd()*400-200,z=rnd()*440-200;if(Math.abs(x)<16||Math.hypot(x,z-220)<34)continue;const t=new THREE.Mesh(tg,tm);t.position.set(x,H(x,z)+2.1,z);world.add(t)}
+ {const pos=[];for(let i=0;i<460;i++){const x=rnd()*400-200,z=rnd()*440-200;if(Math.abs(x)<16||Math.hypot(x,z-220)<34)continue;pos.push([x,z])}
+  const trees=new THREE.InstancedMesh(tg,tm,pos.length),mx=new THREE.Matrix4();pos.forEach(([x,z],i)=>{mx.makeTranslation(x,H(x,z)+2.1,z);trees.setMatrixAt(i,mx)});world.add(trees)}
  for(let i=0;i<70;i++){const x=rnd()*240-120,z=rnd()*280-120;if(Math.abs(x)<10)continue;const r=new THREE.Mesh(rg,rm);r.position.set(x,H(x,z)+.8,z);r.rotation.set(rnd()*3,rnd()*3,0);world.add(r);rocks.push(r)}
  const m=mat(0xb9a67c),rf=mat(0x5d4a35);
  [[-16,228],[16,228],[-18,210]].forEach(([x,z])=>{box(9,4,7,m,x,2,z,world);box(10,.8,8,rf,x,4.4,z,world)});
@@ -192,7 +193,7 @@ function start(){
  const v=DATA.V[pick.V][2],c=DATA.C[pick.C][2],a=DATA.A[pick.A][2],l=DATA.L[pick.L][2];
  P={t:makeTank(v.color,v.size),x:BASE.x,z:BASE.z,yaw:0,tyaw:0,hp:v.hp,max:v.hp,spd:v.spd*(c.spdK||1),turn:v.turn,dmg:v.dmg*(c.dmgK||1)*(a.dmgK2||1),rl:v.rl*(c.rlK||1),arm:a.armK||1,heal:a.heal?.35:.2,ap:l.ap,he:l.he,sm:l.sm,ammo:"ap",cd:0,v:0,uav:2,arty:2,kit:2,fix:0,bad:{}};
  if(level.ally){const t=makeTank(0x3d5f8a,1.05);ally={t,x:level.ally.x,z:level.ally.z,yaw:0,tyaw:0,hp:level.ally.hp,max:level.ally.hp};place(ally)}
- S={time:0,kills:0,shots:0,hits:0,wave:0,lock:null,therm:false,uav:0,decoy:0,back:false};
+ S={time:0,kills:0,shots:0,hits:0,wave:0,lock:null,therm:false,uav:0,ux:0,uz:0,decoy:0,back:false};
  (level.units||[]).forEach(u=>addEnemy(u[0],u[1],u[2],u[3]));
  if(level.waves)spawnWave(0);
  const mg=new THREE.CylinderGeometry(.9,.9,.25,10),mm=mat(0x3a3128);
@@ -202,8 +203,12 @@ function start(){
 const fwd=y=>({x:-Math.sin(y),z:-Math.cos(y)});
 const angTo=(dx,dz)=>Math.atan2(-dx,-dz);
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
-function puff(x,y,z,color,size,life,smoke){const m=new THREE.Mesh(new THREE.IcosahedronGeometry(1,1),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.9,depthWrite:false}));m.position.set(x,y,z);scene.add(m);puffs.push({m,size,life,age:0,smoke})}
+const PUFF_G=new THREE.IcosahedronGeometry(1,1),SHELL_G=new THREE.SphereGeometry(1,6,6);
+function puff(x,y,z,color,size,life,smoke){const m=new THREE.Mesh(PUFF_G,new THREE.MeshBasicMaterial({color,transparent:true,opacity:.9,depthWrite:false}));m.position.set(x,y,z);scene.add(m);puffs.push({m,size,life,age:0,smoke})}
 function blocked(a,b,therm){
+ const ya=H(a.x,a.z)+2.6,yb=H(b.x,b.z)+2,dx=b.x-a.x,dz=b.z-a.z,L2=dx*dx+dz*dz||1;
+ for(const r of rocks){const k=((r.position.x-a.x)*dx+(r.position.z-a.z)*dz)/L2;if(k<=.03||k>=.97)continue;
+  if(Math.hypot(a.x+dx*k-r.position.x,a.z+dz*k-r.position.z)<2.3&&ya+(yb-ya)*k<r.position.y+1.9)return true}
  for(let i=1;i<14;i++){const k=i/14,x=a.x+(b.x-a.x)*k,z=a.z+(b.z-a.z)*k,y=H(a.x,a.z)+2.6+(H(b.x,b.z)+2-H(a.x,a.z)-2.6)*k;
   if(H(x,z)>y)return true;
   if(!therm&&puffs.some(p=>p.smoke&&Math.hypot(p.m.position.x-x,p.m.position.z-z)<p.size))return true}
@@ -211,7 +216,7 @@ function blocked(a,b,therm){
 }
 const blockedView=(a,b)=>blocked(a,b,S.therm);
 function shoot(o,yaw,pitch,dmg,mine,ammo){
- const f=fwd(yaw),s=o.t.root.scale.x,sp=110,m=new THREE.Mesh(new THREE.SphereGeometry(mine?.35:.45,6,6),new THREE.MeshBasicMaterial({color:mine?0xfff2a0:0xff6a3a,fog:false}));
+ const f=fwd(yaw),s=o.t.root.scale.x,sp=110,m=new THREE.Mesh(SHELL_G,new THREE.MeshBasicMaterial({color:mine?0xfff2a0:0xff6a3a,fog:false}));m.scale.setScalar(mine?.35:.45);
  const x=o.x+f.x*4.2*s,z=o.z+f.z*4.2*s,y=H(o.x,o.z)+2.1*s;m.position.set(x,y,z);scene.add(m);
  shells.push({m,vx:f.x*sp*Math.cos(pitch),vz:f.z*sp*Math.cos(pitch),vy:sp*Math.sin(pitch),dmg,mine,ammo,life:2.4});
  puff(x,y,z,0xffd27a,1.6,.18);boom(mine?.5:.2,.35);
@@ -229,7 +234,7 @@ function smokeUp(){if(!playing())return;if(P.sm<=0){say("煙幕已用盡",1.2);r
 function swap(){if(!playing())return;P.ammo=P.ammo==="ap"?"he":"ap";P.cd=Math.max(P.cd,P.rl*.5);say(P.ammo==="ap"?"穿甲彈：單一目標重創":"高爆彈：範圍殺傷",1.4)}
 function setTherm(on){if(S)S.therm=on;if(scene.fog){scene.fog.near=level.view*(on?1.4:.5);scene.fog.far=level.view*(on?4:1.6)}if(level.night){hemi.intensity=on?1:.3;scene.background.set(on?0x333a44:level.sky);scene.fog.color.set(on?0x333a44:level.sky)}$("gl").style.filter=on?"grayscale(1) contrast(1.35) brightness("+(level.night?1.25:1)+")":"";$("bTherm").classList.toggle("on",on);
  enemies.forEach(e=>e.t.root.userData.mats[0].emissive.set(on?(e.type==="decoy"?0x222222:0xeeeeee):0))}
-function uav(){if(!playing())return;if(P.uav<=0){say("無人機已用盡",1.2);return}P.uav--;S.uav=10;say("無人機升空：10 秒內標定敵軍",2)}
+function uav(){if(!playing())return;if(P.uav<=0){say("無人機已用盡",1.2);return}P.uav--;S.uav=10;const f=fwd(P.yaw+P.tyaw);S.ux=P.x+f.x*50;S.uz=P.z+f.z*50;say("無人機升空：10 秒內標定前方約 110 公尺內的敵軍",2.4)}
 function arty(){if(!playing())return;if(P.arty<=0){say("砲兵支援已用盡",1.2);return}P.arty--;const f=fwd(P.yaw+P.tyaw),e=S.lock,x=e?e.x:P.x+f.x*60,z=e?e.z:P.z+f.z*60;strikes.push({x,z,t:3.5,n:7});say("呼叫砲擊，3 秒後彈著",2)}
 function repair(){if(!playing()||P.fix>0)return;if(P.kit<=0){say("維修包已用盡",1.2);return}if(P.hp>=P.max&&!Object.keys(P.bad).length){say("車況良好",1);return}P.kit--;P.fix=5;say("停車搶修中（5 秒）",2)}
 function hurt(d,dir){
@@ -241,8 +246,9 @@ function hurt(d,dir){
 function damage(e,d){if(e.dead)return;e.hp-=d;if(e.hp<=0){e.dead=true;scene.remove(e.t.root);const y=H(e.x,e.z)+1.5;puff(e.x,y,e.z,0xff8a2a,6,.8);puff(e.x,y+2,e.z,0x333333,5,2.5);boom(.8,.8);
   if(e.type==="decoy"){S.decoy++;say("那是充氣假目標！",1.8)}else{S.kills++;say("擊毀目標！",1.2)}}}
 function hitAlly(d){ally.hp-=d;if(ally.hp<=0){ally.hp=0;end(false,level.type==="escort"?"補給車被毀":"指揮車被毀")}}
+function clearMines(x,z,r){mines=mines.filter(m=>{if(Math.hypot(m.x-x,m.z-z)<r){puff(m.x,H(m.x,m.z)+1,m.z,0xff8a2a,3,.5);scene.remove(m.m);return false}return true})}
 function explode(s,direct){
- const p=s.m.position;puff(p.x,p.y,p.z,0xffa640,s.ammo==="he"?5:2.2,.4);
+ const p=s.m.position;if(s.ammo==="he")clearMines(p.x,p.z,6);puff(p.x,p.y,p.z,0xffa640,s.ammo==="he"?5:2.2,.4);
  const l=Math.hypot(s.vx,s.vz)||1,dir={x:s.vx/l,z:s.vz/l};
  if(s.mine){let hit=false;
   if(s.ammo==="he"){enemies.forEach(e=>{const d=Math.hypot(e.x-p.x,e.z-p.z);if(!e.dead&&d<9){hit=true;const hard=e.type==="tank"||e.type==="boss"?.45:e.type==="bunker"?.8:1;damage(e,P.dmg*(e===direct?1:.6)*hard)}});boom(.4,.5)}
@@ -282,12 +288,14 @@ function update(dt){
  /* 偵知 */
  const view=level.view*(S.therm?1.9:1);
  enemies.forEach(e=>{e.seen-=dt;const d=Math.hypot(e.x-P.x,e.z-P.z);
-  if(S.uav>0||(d<view&&!blockedView(P,e))){e.seen=4;if(e.obj&&!e.found&&level.type==="recon"){e.found=true;say("已確認敵軍陣地！",2)}}});
+  const eye=d<view&&!blockedView(P,e);
+  if(eye||(S.uav>0&&Math.hypot(e.x-S.ux,e.z-S.uz)<110)){e.seen=4;if(eye&&e.obj&&!e.found&&level.type==="recon"){e.found=true;say("已目視確認敵軍陣地！",2)}}});
  S.lock=null;let best=.2;const aim=P.yaw+P.tyaw;
  enemies.forEach(e=>{const d=Math.hypot(e.x-P.x,e.z-P.z),a=Math.abs(wrap(angTo(e.x-P.x,e.z-P.z)-aim));if(!e.dead&&spotted(e)&&d<170&&a<best&&!blocked(P,e,S.therm)){best=a;S.lock=e}});
  if(keys.fire||fireHeld)fire();
  place(P);
- mines=mines.filter(m=>{if(Math.hypot(m.x-P.x,m.z-P.z)<2.6){puff(m.x,H(m.x,m.z)+1,m.z,0xff8a2a,4,.6);scene.remove(m.m);P.bad["履帶"]=true;say("觸雷！履帶受損",2);hurt(14);return false}return true});
+ mines=mines.filter(m=>{if(Math.hypot(m.x-P.x,m.z-P.z)<2.6){puff(m.x,H(m.x,m.z)+1,m.z,0xff8a2a,4,.6);scene.remove(m.m);P.bad["履帶"]=true;say("觸雷！履帶受損",2);hurt(14);return false}
+  if(ally&&level.type==="escort"&&Math.hypot(m.x-ally.x,m.z-ally.z)<2.8){puff(m.x,H(m.x,m.z)+1,m.z,0xff8a2a,4,.6);scene.remove(m.m);say("補給車觸雷！先用高爆彈清除路上地雷",2.5);boom(.6,.4);hitAlly(30);return false}return true});
  /* 補給車前進：敵軍在近距離時停車 */
  if(ally&&level.type==="escort"){const danger=enemies.some(e=>e.dmg&&Math.hypot(e.x-ally.x,e.z-ally.z)<55&&!blocked(e,ally));
   if(!danger&&Math.hypot(P.x-ally.x,P.z-ally.z)<60){ally.z-=5*dt;ally.x=Math.sin(ally.z*.03)*7;place(ally)}}
@@ -298,13 +306,13 @@ function update(dt){
   if(!e.dmg){place(e);return}
   e.tyaw+=Math.max(-dt*1.1,Math.min(dt*1.1,wrap(to-e.tyaw)));
   const hold=(level.type==="recon"&&e.obj)||level.type==="assault"&&e.obj;
-  if(e.spd&&!hold){let w=to;if(see&&d<55)w=to+e.strafe*Math.PI/2;e.yaw+=Math.max(-dt,Math.min(dt,wrap(w-e.yaw)));
-   const go=level.type==="defend"||see||d<90;if(go&&d>28){const ef=fwd(e.yaw),v=e.spd*dt*(see&&d<80?.5:1);move(e,ef.x*v,ef.z*v)}if(Math.random()<dt*.2)e.strafe*=-1}
+  if(e.spd&&!hold){let w=to;if(d<55)w=to+e.strafe*Math.PI*(see?.5:.35);e.yaw+=Math.max(-dt,Math.min(dt,wrap(w-e.yaw)));
+   const go=level.type==="defend"||see||d<90;if(go&&(d>28||!see)){const ef=fwd(e.yaw),v=e.spd*dt*(see&&d<80?.5:1);move(e,ef.x*v,ef.z*v)}if(Math.random()<dt*.2)e.strafe*=-1}
   e.cd-=dt;
   if(see&&e.cd<=0&&Math.abs(wrap(to-e.tyaw))<.15){e.cd=e.rl+Math.random();const dy=H(tgt.x,tgt.z)+1.6-(H(e.x,e.z)+2.1*e.t.root.scale.x);shoot(e,e.tyaw+(Math.random()-.5)*(.05+(tgt===P?Math.abs(P.v)*.004:0)),Math.atan2(dy,d)+.5*9.8*d/12100,e.dmg,false,"ap")}
   place(e)});
  strikes.forEach(k=>{k.t-=dt;if(k.t<=0&&k.n>0){k.t=.35;k.n--;const x=k.x+(Math.random()-.5)*18,z=k.z+(Math.random()-.5)*18,y=H(x,z)+1;puff(x,y,z,0xffb040,7,.6);puff(x,y+1,z,0x555048,5,1.8);boom(.7,.6);
-   enemies.forEach(e=>{if(Math.hypot(e.x-x,e.z-z)<8)damage(e,70)});if(Math.hypot(P.x-x,P.z-z)<7)hurt(22)}});
+   clearMines(x,z,8);enemies.forEach(e=>{if(Math.hypot(e.x-x,e.z-z)<8)damage(e,70)});if(Math.hypot(P.x-x,P.z-z)<7)hurt(22)}});
  strikes=strikes.filter(k=>k.n>0);
  shells.forEach(s=>{const n=4,h=dt/n;s.life-=dt;
   for(let i=0;i<n&&s.life>0;i++){s.vy-=9.8*h;const p=s.m.position;p.x+=s.vx*h;p.y+=s.vy*h;p.z+=s.vz*h;
@@ -350,6 +358,7 @@ function hud(){
  $("bUav").innerHTML="偵搜<br>"+P.uav;$("bArty").innerHTML="砲擊<br>"+P.arty;$("bFix").innerHTML="修理<br>"+P.kit;
  mc.clearRect(0,0,220,220);
  const dot=(x,z,c,r)=>{const dx=(x-P.x)*.8,dz=(z-P.z)*.8,co=Math.cos(P.yaw),si=Math.sin(P.yaw);let u=dx*co-dz*si,w=dx*si+dz*co;const d=Math.hypot(u,w);if(d>100){u*=100/d;w*=100/d}mc.fillStyle=c;mc.beginPath();mc.arc(110+u,110+w,r,0,7);mc.fill()};
+ mines.forEach(m=>{if(Math.hypot(m.x-P.x,m.z-P.z)<35)dot(m.x,m.z,"#c9a0ff",4)});
  enemies.forEach(e=>{if(spotted(e))dot(e.x,e.z,"#ff5a48",e.type==="boss"?9:6)});pts.forEach(g=>dot(g.x,g.z,"#ffd45a",8));if(ally)dot(ally.x,ally.z,"#4aa8ff",8);
  mc.fillStyle="#7fd0ff";mc.beginPath();mc.moveTo(110,98);mc.lineTo(118,119);mc.lineTo(102,119);mc.fill();
  const fa=fwd(P.yaw+P.tyaw);
@@ -369,6 +378,8 @@ function loop(now){
  renderer.render(scene,camera);
 }
 buildWorld();listMissions();
+/* 頁面更新時保留已解鎖關卡 */
+try{const h=window.claude&&window.claude.hot;if(h){h.snapshot(()=>({done}));if(h.ready)h.ready(d=>{if(d&&+d.done>done){done=Math.min(M.length,+d.done);listMissions()}})}}catch(e){}
 requestAnimationFrame(loop);
 /* 輸入 */
 function pause(){if(state==="play"){state="pause";keys.fire=false;fireHeld=false;show("sPause")}}
