@@ -1,0 +1,30 @@
+# 安裝的套件
+node_modules/
+
+# 建置與測試產生的檔案
+my-typewriter-mode-test/bundle.js
+my-typewriter-mode-test/shot.png
+*.zip
+
+# 手冊排版過程的中間檔（成品在「兵推系統操作手冊（出版版）」）
+manual-build/book.html
+manual-build/*.targets.json
+manual-build/pages.json
+manual-build/pass1.pdf
+manual-build/pass2.pdf
+manual-build/overlay.html
+manual-build/overlay.pdf
+manual-build/docx_body.html
+manual-build/docx_mid.docx
+manual-build/docx_pass*.docx
+manual-build/docx_targets.json
+manual-build/docx_pages.json
+manual-build/reference.docx
+manual-build/lo_pdf/
+manual-build/.lo_profile/
+manual-build/img/flow.png
+__pycache__/
+
+# 金鑰與環境設定，一律不進版本庫
+.env
+.env.*

@@ -1,0 +1,9 @@
+{
+  "id": "my-typewriter-mode",
+  "name": "打字機模式",
+  "version": "1.0.0",
+  "minAppVersion": "1.0.0",
+  "description": "打字或用方向鍵移動時，讓正在打的那一行停在畫面中間。",
+  "author": "",
+  "isDesktopOnly": false
+}

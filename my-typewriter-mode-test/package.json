@@ -1,0 +1,15 @@
+{
+  "name": "my-typewriter-mode-test",
+  "version": "1.0.0",
+  "description": "打字機模式外掛的模擬測試",
+  "scripts": {
+    "test": "esbuild harness.js --bundle --outfile=bundle.js --alias:obsidian=./fake-obsidian.js --alias:@codemirror/view=./node_modules/@codemirror/view --log-level=warning && node test.js"
+  },
+  "dependencies": {
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.3",
+    "esbuild": "^0.28.2"
+  },
+  "private": true
+}

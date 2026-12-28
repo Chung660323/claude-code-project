@@ -1,0 +1,5 @@
+/* 文件底部留白（半個畫面），讓最後幾行也能捲到畫面中間。
+   嫌太多就把 50vh 改小，例如 40vh 或 30vh（最後一行會停在中線下方一點）。 */
+body.my-typewriter-mode .markdown-source-view.mod-cm6 .cm-content {
+  padding-bottom: 50vh !important;
+}
